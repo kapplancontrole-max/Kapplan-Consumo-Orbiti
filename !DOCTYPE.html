@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrador - AbrangeBox</title>
+    <style>
+        :root { 
+            --bg: #f8f9fa; 
+            --card: #ffffff; 
+            --primary: #0056b3;
+            --primary-hover: #004085;
+            --success: #28a745;
+            --success-hover: #218838;
+            --csv-color: #0d9488;
+            --text: #1a202c; 
+            --text-secondary: #64748b;
+            --danger: #dc3545; 
+            --danger-hover: #c82333;
+            --accent: #0056b3; 
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body { 
+            background-color: var(--bg); 
+            padding: clamp(12px, 3vw, 40px); 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start; 
+            min-height: 100vh; 
+            color: var(--text); 
+            line-height: 1.5;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 960px; 
+            display: none; 
+            position: relative; 
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            gap: 15px;
+        }
+
+        .panel-logo {
+            max-width: 280px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: clamp(20px, 4vw, 26px);
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 20px;
+        }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        .card { 
+            background: var(--card); 
+            padding: clamp(16px, 3vw, 25px); 
+            border-radius: 16px; 
+            box-shadow: 0 4px 15px rgba(0, 86, 179, 0.04); 
+            margin-bottom: 20px; 
+            border: 1px solid var(--border); 
+        }
+
+        .card h3 { 
+            font-size: 12px; 
+            color: var(--text-secondary); 
+            margin-bottom: 8px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.8px; 
+            font-weight: 700;
+        }
+
+        .card p.big-stat { 
+            font-size: clamp(22px, 5vw, 28px); 
+            font-weight: 800; 
+            color: var(--text); 
+        }
+
+        /* FILTROS DO RELATÓRIO */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #ffffff;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .checkbox-group input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .btn { 
+            display: inline-flex; 
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 20px; 
+            background: var(--primary); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 30px; 
+            font-weight: 600; 
+            font-size: 14px;
+            border: none; 
+            cursor: pointer; 
+            transition: background 0.2s, transform 0.1s; 
+            box-shadow: 0 4px 6px rgba(0, 86, 179, 0.15);
+            min-height: 44px;
+            width: auto;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-accent { 
+            background: var(--primary); 
+        }
+
+        .btn-success { 
+            background: var(--success); 
+            box-shadow: 0 4px 6px rgba(40, 167, 69, 0.15);
+        }
+
+        .btn-csv {
+            background: var(--csv-color);
+            box-shadow: 0 4px 6px rgba(13, 148, 136, 0.15);
+        }
+
+        .btn-logout { 
+            background-color: var(--danger); 
+            box-shadow: 0 4px 6px rgba(220, 53, 69, 0.15);
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* TABELAS PARA DESKTOP */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px; 
+            background: white; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            border: 1px solid var(--border);
+        }
+
+        th, td { 
+            padding: 12px 14px; 
+            border-bottom: 1px solid var(--border); 
+            text-align: left; 
+            font-size: 14px;
+        }
+
+        th { 
+            background-color: #f8fafc; 
+            color: var(--text-secondary); 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tfoot td {
+            background-color: #f1f5f9;
+            font-weight: 800;
+            color: var(--text);
+            border-top: 2px solid #cbd5e1;
+        }
+
+        .txt-sucesso { 
+            color: var(--success); 
+            font-weight: 700; 
+            margin-top: 15px; 
+            font-size: 14px; 
+            background-color: #f0fff4;
+            border: 1px solid #c6f6d5;
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .login-box { 
+            background: white; 
+            padding: clamp(25px, 5vw, 40px) clamp(20px, 4vw, 35px); 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0, 86, 179, 0.08); 
+            width: 100%; 
+            max-width: 400px; 
+            border: 1px solid var(--border); 
+            text-align: center; 
+            margin: 4vh auto 0; 
+        }
+
+        .login-box h3 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .login-box input { 
+            width: 100%; 
+            padding: 14px; 
+            margin-top: 8px; 
+            margin-bottom: 20px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            background-color: #f8fafc; 
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-box label { 
+            font-weight: 700; 
+            display: block; 
+            text-align: left; 
+            color: var(--text); 
+            font-size: 12px; 
+            text-transform: uppercase;
+        }
+
+        /* OTIMIZAÇÃO MÓVEL */
+        @media (max-width: 640px) {
+            .panel-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .panel-logo {
+                max-height: 80px;
+                margin: 0 auto;
+            }
+
+            .action-group .btn, 
+            .btn-logout {
+                width: 100%;
+            }
+
+            .responsive-table, 
+            .responsive-table tbody, 
+            .responsive-table tfoot,
+            .responsive-table tr, 
+            .responsive-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .responsive-table thead {
+                display: none; 
+            }
+
+            .responsive-table tr {
+                margin-bottom: 12px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background-color: #ffffff;
+                padding: 10px 14px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            }
+
+            .responsive-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 0;
+                border-bottom: 1px dashed var(--border);
+                font-size: 13px;
+                text-align: right;
+            }
+
+            .responsive-table td:last-child {
+                border-bottom: none;
+            }
+
+            .responsive-table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                font-size: 11px;
+                text-align: left;
+                padding-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box" id="caixa-login">
+    <div style="margin-bottom: 20px;">
+        <img src="logo.png" alt="Logo" style="max-width: 280px; height: auto; object-fit: contain;">
+    </div>
+    <h3>Painel do Administrador</h3>
+    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Acesso restrito ao administrador</p>
+    <form onsubmit="autenticarAdmin(event)">
+        <label for="senha-admin">ID Master de Acesso:</label>
+        <input type="password" id="senha-admin" placeholder="Digite o ID ADM" required>
+        <div id="erro-login" style="color: var(--danger); font-size: 13px; margin-bottom: 15px; display: none; font-weight: 700;"></div>
+        <button type="submit" class="btn" id="btn-entrar" style="width: 100%;">Entrar no Sistema</button>
+    </form>
+</div>
+
+<div class="container" id="conteudo-dashboard">
+    <div class="panel-header">
+        <img src="logo.png" alt="Logo AbrangeBox" class="panel-logo">
+        <button class="btn btn-logout" onclick="efetuarLogout()">Sair do Painel</button>
+    </div>
+    
+    <h1>Dashboard Admin <span style="color: var(--text-secondary); font-weight: 400; display: block; font-size: 0.6em;">Consumo Geral do Condomínio</span></h1>
+    
+    <div class="stats-grid">
+        <div class="card" style="border-top: 4px solid var(--primary);">
+            <h3>Consumo Geral Acumulado</h3>
+            <p class="big-stat" id="total-geral">Buscando...</p>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--success);">
+            <h3>Total de Leituras Gravadas</h3>
+            <p class="big-stat" id="total-registros">0</p>
+        </div>
+    </div>
+
+    <div class="card" style="border-left: 5px solid var(--primary);">
+        <h3>Relatório de Consumo e Cobrança por Período</h3>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 5px; margin-bottom: 15px;">
+            Selecione o intervalo de datas e o valor da tarifa por kWh para calcular o consumo e o valor a cobrar por apartamento/vaga.
+        </p>
+
+        <div class="filter-grid">
+            <div class="form-group">
+                <label for="data-inicio">Data Início</label>
+                <input type="date" id="data-inicio" required>
+            </div>
+            <div class="form-group">
+                <label for="data-fim">Data Fim</label>
+                <input type="date" id="data-fim" required>
+            </div>
+            <div class="form-group">
+                <label for="valor-kwh">Tarifa por kWh (R$)</label>
+                <input type="number" id="valor-kwh" step="0.0001" min="0" value="0.95" placeholder="Ex: 0.95" required>
+            </div>
+        </div>
+
+        <label class="checkbox-group">
+            <input type="checkbox" id="salvar-historico">
+            <span>Registrar este fechamento permanentemente na aba <strong>Historico_Fechamentos</strong> da planilha</span>
+        </label>
+        
+        <div class="action-group">
+            <button class="btn btn-accent" id="btn-fechamento" onclick="gerarRelatorioPeriodo()">🔍 Gerar Relatório do Período</button>
+            <button class="btn btn-success" id="btn-pdf" onclick="gerarPDFRelatorio()" style="display: none;">📄 Salvar / Imprimir PDF</button>
+            <button class="btn btn-csv" id="btn-csv" onclick="exportarCSVRelatorio()" style="display: none;">📊 Baixar CSV (Excel)</button>
+        </div>
+
+        <div id="msg-fechamento" class="txt-sucesso" style="display: none;"></div>
+        
+        <table id="tabela-fechamento" class="responsive-table" style="display: none; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Vaga / Apto</th>
+                    <th>Leitura Inicial (kWh)</th>
+                    <th>Leitura Final (kWh)</th>
+                    <th>Consumo (kWh)</th>
+                    <th>Tarifa (R$/kWh)</th>
+                    <th>Valor a Cobrar (R$)</th>
+                </tr>
+            </thead>
+            <tbody id="corpo-fechamento"></tbody>
+            <tfoot id="rodape-fechamento"></tfoot>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Histórico de Leituras Globais (Tempo Real)</h3>
+        <table id="tabela-geral" class="responsive-table">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Vaga</th>
+                    <th>Leitura Atual</th>
+                </tr>
+            </thead>
+            <tbody id="corpo-tabela"></tbody>
+        </table>
+        <div style="margin-top: 20px;">
+            <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRLD2uF87sgX7w16nG1vacYkFTG4RalaD8iV93LCSSj-pfk05TQO7t1OflNS_IBqL7dp1gP6tUF4-kv/pub?gid=0&single=true&output=csv" target="_blank" class="btn" style="background-color: var(--text-secondary); box-shadow: none; width: 100%;">Abrir Planilha Original ↗</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const URL_GAS = 'https://script.google.com/macros/s/AKfycbw4WG8kjvhsYHwn0lKd59q8kMonyKltpFw5AmvCgWC2OAFvST7RKq2M9OkycFdw2LmP/exec';
+    let dadosRelatorioAtuais = [];
+    let metaRelatorioAtual = { dataInicio: '', dataFim: '', valorKwh: 0 };
+
+    window.onload = function() {
+        preencherDatasPadrao();
+        if (sessionStorage.getItem('adminLogado') === 'true') {
+            exibirDashboard();
+        }
+    };
+
+    function preencherDatasPadrao() {
+        const hoje = new Date();
+        const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        document.getElementById('data-inicio').value = primeiroDia.toISOString().split('T')[0];
+        document.getElementById('data-fim').value = hoje.toISOString().split('T')[0];
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    async function autenticarAdmin(event) {
+        event.preventDefault();
+        const senha = document.getElementById('senha-admin').value;
+        const erro = document.getElementById('erro-login');
+        const btn = document.getElementById('btn-entrar');
+
+        erro.style.display = 'none';
+        btn.innerText = 'Verificando...';
+        btn.disabled = true;
+
+        try {
+            const resposta = await fetch(URL_GAS, {
+                method: 'POST',
+                body: JSON.stringify({ vaga: "ADMIN", senha: senha, acao: "verificar_login" })
+            });
+            const resultado = await resposta.json();
+
+            if (resultado.status === "sucesso") {
+                sessionStorage.setItem('adminLogado', 'true');
+                sessionStorage.setItem('adminSenha', senha);
+                exibirDashboard();
+            } else {
+                erro.innerText = resultado.mensagem || "ID Master incorreto!";
+                erro.style.display = 'block';
+                btn.innerText = 'Entrar no Sistema';
+                btn.disabled = false;
+            }
+        } catch (e) {
+            console.error(e);
+            erro.innerText = "Erro ao conectar ao servidor.";
+            erro.style.display = 'block';
+            btn.innerText = 'Entrar no Sistema';
+            btn.disabled = false;
+        }
+    }
+
+    function exibirDashboard() {
+        document.getElementById('caixa-login').style.display = 'none';
+        document.getElementById('conteudo-dashboard').style.display = 'block';
+        carregarDadosGlobais();
+    }
+
+    async function carregarDadosGlobais() {
+        const senha = sessionStorage.getItem('adminSenha');
+        try {
+            const resposta = await fetch(URL_GAS, {
+                method: 'POST',
+                body: JSON.stringify({ vaga: "ADMIN", senha: senha, acao: "buscar_todos_os_dados" })
+            });
+            const resultado = await resposta.json();
+
+            if (resultado.status === "sucesso") {
+                renderizarPainelSindico(resultado.dados);
+            }
+        } catch (error) {
+            console.error(error);
+            document.getElementById('corpo-tabela').innerHTML = "<tr><td colspan='3' style='color: var(--danger); text-align: center;'>Erro ao atualizar tabela.</td></tr>";
+        }
+    }
+
+    function renderizarPainelSindico(dados) {
+        const corpo = document.getElementById('corpo-tabela');
+        corpo.innerHTML = "";
+        document.getElementById('total-registros').innerText = dados.length;
+
+        if (dados.length === 0) {
+            document.getElementById('total-geral').innerText = "0.00 kWh";
+            corpo.innerHTML = "<tr><td colspan='3' style='text-align: center;'>Nenhum dado encontrado.</td></tr>";
+            return;
+        }
+
+        const ultimasLeiturasPorVaga = {};
+        const dadosInvertidos = [...dados].reverse();
+
+        dadosInvertidos.forEach(item => {
+            var vagaKey = item.vaga.toUpperCase();
+            if (!(vagaKey in ultimasLeiturasPorVaga)) {
+                ultimasLeiturasPorVaga[vagaKey] = item.consumo;
+            }
+            corpo.innerHTML += `<tr>
+                <td data-label="Data/Hora">${new Date(item.data).toLocaleString('pt-BR')}</td>
+                <td data-label="Vaga"><strong>${item.vaga.toUpperCase()}</strong></td>
+                <td data-label="Leitura Atual">${item.consumo.toFixed(2)} kWh</td>
+            </tr>`;
+        });
+
+        let somaTotalCondominio = 0;
+        for (const vaga in ultimasLeiturasPorVaga) {
+            somaTotalCondominio += ultimasLeiturasPorVaga[vaga];
+        }
+        document.getElementById('total-geral').innerText = somaTotalCondominio.toFixed(2) + " kWh";
+    }
+
+    async function gerarRelatorioPeriodo() {
+        const dataInicio = document.getElementById('data-inicio').value;
+        const dataFim = document.getElementById('data-fim').value;
+        const valorKwh = parseFloat(document.getElementById('valor-kwh').value);
+        const salvarHistorico = document.getElementById('salvar-historico').checked;
+
+        if (!dataInicio || !dataFim) {
+            alert("Por favor, selecione a Data Início e a Data Fim.");
+            return;
+        }
+        if (dataInicio > dataFim) {
+            alert("A Data Início não pode ser maior que a Data Fim.");
+            return;
+        }
+        if (isNaN(valorKwh) || valorKwh < 0) {
+            alert("Informe um valor válido para a tarifa por kWh.");
+            return;
+        }
+
+        if (salvarHistorico && !confirm("Você marcou para salvar na planilha. Deseja gravar esse fechamento no histórico?")) {
+            return;
+        }
+
+        const btn = document.getElementById('btn-fechamento');
+        const btnPdf = document.getElementById('btn-pdf');
+        const btnCsv = document.getElementById('btn-csv');
+        const msg = document.getElementById('msg-fechamento');
+        const tabela = document.getElementById('tabela-fechamento');
+        const corpoFechamento = document.getElementById('corpo-fechamento');
+        const rodapeFechamento = document.getElementById('rodape-fechamento');
+        const senha = sessionStorage.getItem('adminSenha');
+
+        btn.innerText = "Calculando Período...";
+        btn.disabled = true;
+        btnPdf.style.display = "none";
+        btnCsv.style.display = "none";
+        msg.style.display = "none";
+
+        try {
+            const resposta = await fetch(URL_GAS, {
+                method: 'POST',
+                body: JSON.stringify({
+                    vaga: "ADMIN",
+                    senha: senha,
+                    acao: "gerar_relatorio_periodo",
+                    dataInicio: dataInicio,
+                    dataFim: dataFim,
+                    valorKwh: valorKwh,
+                    salvarHistorico: salvarHistorico
+                })
+            });
+            const resultado = await resposta.json();
+
+            if (resultado.status === "sucesso") {
+                dadosRelatorioAtuais = resultado.dados;
+                metaRelatorioAtual = { dataInicio, dataFim, valorKwh };
+                msg.innerText = "✓ " + resultado.mensagem;
+                msg.style.display = "block";
+
+                corpoFechamento.innerHTML = "";
+                let somaKwh = 0;
+                let somaReais = 0;
+
+                if (resultado.dados.length === 0) {
+                    corpoFechamento.innerHTML = "<tr><td colspan='6' style='text-align: center;'>Nenhum registro encontrado até a data selecionada.</td></tr>";
+                    rodapeFechamento.innerHTML = "";
+                } else {
+                    resultado.dados.forEach(item => {
+                        somaKwh += item.consumoPeriodo;
+                        somaReais += item.valorTotal;
+
+                        corpoFechamento.innerHTML += `<tr>
+                            <td data-label="Vaga / Apto"><strong>${item.vaga}</strong></td>
+                            <td data-label="Leitura Inicial">${item.leituraAnterior.toFixed(2)} kWh</td>
+                            <td data-label="Leitura Final">${item.leituraAtual.toFixed(2)} kWh</td>
+                            <td data-label="Consumo" style="color: var(--primary); font-weight: bold;">${item.consumoPeriodo.toFixed(2)} kWh</td>
+                            <td data-label="Tarifa">${formatarMoeda(item.valorKwh)}</td>
+                            <td data-label="Valor a Cobrar" style="color: var(--success); font-weight: 800;">${formatarMoeda(item.valorTotal)}</td>
+                        </tr>`;
+                    });
+
+                    rodapeFechamento.innerHTML = `<tr>
+                        <td colspan="3" data-label="Resumo">TOTAL GERAL DO PERÍODO</td>
+                        <td data-label="Consumo Total" style="color: var(--primary);">${somaKwh.toFixed(2)} kWh</td>
+                        <td data-label="Tarifa">${formatarMoeda(valorKwh)}</td>
+                        <td data-label="Total a Cobrar" style="color: var(--success); font-size: 15px;">${formatarMoeda(somaReais)}</td>
+                    </tr>`;
+
+                    btnPdf.style.display = "inline-flex";
+                    btnCsv.style.display = "inline-flex";
+                }
+
+                tabela.style.display = "table";
+            } else {
+                alert("Erro: " + resultado.mensagem);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Erro crítico de comunicação com o Google Apps Script.");
+        } finally {
+            btn.innerText = "🔍 Gerar Relatório do Período";
+            btn.disabled = false;
+        }
+    }
+
+    function exportarCSVRelatorio() {
+        if (dadosRelatorioAtuais.length === 0) {
+            alert("Não há dados disponíveis para exportar.");
+            return;
+        }
+
+        // Cabeçalho com ponto-e-vírgula (padrão Excel Brasil)
+        let linhasCSV = [
+            ["Vaga / Apartamento", "Periodo Inicio", "Periodo Fim", "Leitura Inicial (kWh)", "Leitura Final (kWh)", "Consumo Periodo (kWh)", "Tarifa (R$/kWh)", "Valor a Cobrar (R$)"].join(";")
+        ];
+
+        let somaKwh = 0;
+        let somaReais = 0;
+
+        dadosRelatorioAtuais.forEach(item => {
+            somaKwh += item.consumoPeriodo;
+            somaReais += item.valorTotal;
+
+            // Troca ponto por vírgula nos números para o Excel reconhecer como decimal automaticamente
+            linhasCSV.push([
+                item.vaga,
+                metaRelatorioAtual.dataInicio.split("-").reverse().join("/"),
+                metaRelatorioAtual.dataFim.split("-").reverse().join("/"),
+                item.leituraAnterior.toFixed(2).replace(".", ","),
+                item.leituraAtual.toFixed(2).replace(".", ","),
+                item.consumoPeriodo.toFixed(2).replace(".", ","),
+                item.valorKwh.toFixed(4).replace(".", ","),
+                item.valorTotal.toFixed(2).replace(".", ",")
+            ].join(";"));
+        });
+
+        // Linha de totalizador no final do CSV
+        linhasCSV.push([
+            "TOTAL GERAL",
+            "",
+            "",
+            "",
+            "",
+            somaKwh.toFixed(2).replace(".", ","),
+            "",
+            somaReais.toFixed(2).replace(".", ",")
+        ].join(";"));
+
+        // Adiciona BOM (\uFEFF) para acentuação UTF-8 funcionar perfeitamente no Excel
+        const csvConteudo = "\uFEFF" + linhasCSV.join("\r\n");
+        const blob = new Blob([csvConteudo], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Relatorio_Consumo_${metaRelatorioAtual.dataInicio}_a_${metaRelatorioAtual.dataFim}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function gerarPDFRelatorio() {
+        if (dadosRelatorioAtuais.length === 0) {
+            alert("Não há dados disponíveis para gerar o PDF.");
+            return;
+        }
+
+        const dataAtual = new Date().toLocaleDateString('pt-BR');
+        const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const periodoFormatado = `${metaRelatorioAtual.dataInicio.split("-").reverse().join("/")} a ${metaRelatorioAtual.dataFim.split("-").reverse().join("/")}`;
+
+        let totalConsumoPeriodo = 0;
+        let totalValorCobrar = 0;
+        let linhasTabelaHtml = "";
+        
+        dadosRelatorioAtuais.forEach(item => {
+            totalConsumoPeriodo += item.consumoPeriodo;
+            totalValorCobrar += item.valorTotal;
+            linhasTabelaHtml += `
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 10px 12px; font-weight: bold; color: #0f172a;">${item.vaga}</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #475569;">${item.leituraAnterior.toFixed(2)} kWh</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #475569;">${item.leituraAtual.toFixed(2)} kWh</td>
+                    <td style="padding: 10px 12px; text-align: right; font-weight: bold; color: #0056b3;">${item.consumoPeriodo.toFixed(2)} kWh</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #475569;">${formatarMoeda(item.valorKwh)}</td>
+                    <td style="padding: 10px 12px; text-align: right; font-weight: bold; color: #16a34a;">${formatarMoeda(item.valorTotal)}</td>
+                </tr>
+            `;
+        });
+
+        const janelaImpressao = window.open('', '_blank');
+        janelaImpressao.document.write(`
+            <!DOCTYPE html>
+            <html lang="pt-BR">
+            <head>
+                <meta charset="UTF-8">
+                <title>Relatório de Consumo - AbrangeBox</title>
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+                    body {
+                        font-family: 'Inter', sans-serif;
+                        color: #1e293b;
+                        background: #fff;
+                        margin: 0;
+                        padding: 35px;
+                        -webkit-print-color-adjust: exact;
+                    }
+                    .header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        border-bottom: 2px solid #e2e8f0;
+                        padding-bottom: 20px;
+                        margin-bottom: 25px;
+                    }
+                    .logo-container img {
+                        max-width: 180px;
+                        height: auto;
+                    }
+                    .report-title {
+                        text-align: right;
+                    }
+                    .report-title h1 {
+                        font-size: 20px;
+                        color: #0f172a;
+                        margin: 0;
+                    }
+                    .report-title p {
+                        font-size: 13px;
+                        color: #64748b;
+                        margin: 5px 0 0 0;
+                    }
+                    .metadata-grid {
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: 15px;
+                        margin-bottom: 25px;
+                    }
+                    .meta-card {
+                        background-color: #f8fafc;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 8px;
+                        padding: 12px 15px;
+                    }
+                    .meta-card h3 {
+                        font-size: 10px;
+                        text-transform: uppercase;
+                        color: #64748b;
+                        margin: 0 0 4px 0;
+                        letter-spacing: 0.5px;
+                    }
+                    .meta-card p {
+                        font-size: 14px;
+                        font-weight: 700;
+                        margin: 0;
+                        color: #0f172a;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 10px;
+                        margin-bottom: 25px;
+                        font-size: 13px;
+                    }
+                    th {
+                        background-color: #f1f5f9;
+                        color: #475569;
+                        font-weight: 600;
+                        font-size: 11px;
+                        text-transform: uppercase;
+                        padding: 10px 12px;
+                        border-bottom: 2px solid #cbd5e1;
+                        text-align: left;
+                    }
+                    th.num {
+                        text-align: right;
+                    }
+                    .total-section {
+                        display: flex;
+                        justify-content: flex-end;
+                        gap: 15px;
+                        margin-top: 20px;
+                        border-top: 2px solid #e2e8f0;
+                        padding-top: 15px;
+                    }
+                    .total-box {
+                        text-align: right;
+                        padding: 12px 20px;
+                        background: #eff6ff;
+                        border-radius: 8px;
+                        border: 1px solid #bfdbfe;
+                    }
+                    .total-box.money {
+                        background: #f0fdf4;
+                        border-color: #bbf7d0;
+                    }
+                    .total-box span {
+                        font-size: 11px;
+                        color: #1e40af;
+                        text-transform: uppercase;
+                        font-weight: 600;
+                        display: block;
+                    }
+                    .total-box.money span {
+                        color: #166534;
+                    }
+                    .total-box strong {
+                        font-size: 20px;
+                        color: #1d4ed8;
+                        font-weight: 700;
+                    }
+                    .total-box.money strong {
+                        color: #15803d;
+                    }
+                    .footer {
+                        margin-top: 50px;
+                        text-align: center;
+                        font-size: 11px;
+                        color: #94a3b8;
+                        border-top: 1px solid #e2e8f0;
+                        padding-top: 15px;
+                    }
+                    @media print {
+                        body { padding: 15px; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div class="logo-container">
+                        <img src="logo.png" alt="AbrangeBox" onerror="this.style.display='none'">
+                        <h2 style="margin: 5px 0 0 0; color: #0056b3; font-size: 22px; font-weight: bold; letter-spacing: -0.5px;">AbrangeBox</h2>
+                    </div>
+                    <div class="report-title">
+                        <h1>Demonstrativo de Consumo e Cobrança</h1>
+                        <p>Condomínio de Vagas Elétricas</p>
+                    </div>
+                </div>
+
+                <div class="metadata-grid">
+                    <div class="meta-card">
+                        <h3>Período Apurado</h3>
+                        <p>${periodoFormatado}</p>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Tarifa Aplicada</h3>
+                        <p>${formatarMoeda(metaRelatorioAtual.valorKwh)} / kWh</p>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Data de Emissão</h3>
+                        <p>${dataAtual} às ${horaAtual}</p>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vaga / Apto</th>
+                            <th class="num">Leitura Inicial</th>
+                            <th class="num">Leitura Final</th>
+                            <th class="num">Consumo</th>
+                            <th class="num">Tarifa</th>
+                            <th class="num">Valor a Cobrar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${linhasTabelaHtml}
+                    </tbody>
+                </table>
+
+                <div class="total-section">
+                    <div class="total-box">
+                        <span>Consumo Total do Período</span>
+                        <strong>${totalConsumoPeriodo.toFixed(2)} kWh</strong>
+                    </div>
+                    <div class="total-box money">
+                        <span>Valor Total a Cobrar</span>
+                        <strong>${formatarMoeda(totalValorCobrar)}</strong>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    Relatório gerado pelo Sistema Administrativo AbrangeBox em ${dataAtual}.
+                </div>
+
+                <script>
+                    window.onload = function() {
+                        setTimeout(() => {
+                            window.print();
+                        }, 500);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        janelaImpressao.document.close();
+    }
+
+    function efetuarLogout() {
+        sessionStorage.clear();
+        window.location.reload();
+    }
+</script>
+</body>
+</html>
